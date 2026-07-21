@@ -4,6 +4,6 @@ Esta seção apresenta a estrutura utilizada para modelar o banco de dados do si
 
 ## Conteúdo
 
-- Diagrama Entidade-Relacionamento (DER)
-- Diagrama feito no LucidChart
-- Modelo Entidade-Relacionamento (MER)
+- Diagrama Entidade-Relacionamento (DER): [Acessar](url)
+- Diagrama feito no LucidChart: [Acessar](url)
+- Modelo Entidade-Relacionamento (MER): [Acessar](url)
