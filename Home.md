@@ -2,7 +2,6 @@
 
 > Bem-vindo à documentação oficial do projeto **Biblioteca Virtual**!
 
---
 ## Navegação Rápida
 
 | Seção | Link de Acesso |
