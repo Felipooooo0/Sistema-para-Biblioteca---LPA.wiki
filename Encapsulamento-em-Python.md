@@ -1,1 +1,2 @@
-.
+# Trazer Informações e proteger os dados
+-- Vamos usar para evitar que informações como senha e entre outras coisas privadas serem publicas no sistema e por isso que os dados dos livros ficaram salvos para evitar que sejam pirateados
