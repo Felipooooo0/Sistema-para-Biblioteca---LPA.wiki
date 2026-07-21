@@ -1,2 +1,2 @@
-# Cliente e bibliotecario seram herdados por usuario
--- nesse sentido criaremos um clase base que seria usuario e com ela as subclasses cliente e bibliotecario
+# bibliotecario será herdada por cliente
+-- nesse sentido criaremos um classe base que seria o cliente com as informações base de um usuario e com base nela criemos a subclasse bibliotecario que irá herdar ambas informações no cliente.
