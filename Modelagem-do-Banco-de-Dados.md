@@ -1,9 +1,13 @@
 # Modelagem do Banco de Dados
 
-Esta seção apresenta a estrutura utilizada para modelar o banco de dados do sistema.
+> Esta seção apresenta a estrutura utilizada para modelar o banco de dados do sistema.
+
+---
 
 ## Conteúdo
 
-- Diagrama Entidade-Relacionamento (DER): [Acessar](url)
-- Diagrama feito no LucidChart: [Acessar](url)
-- Modelo Entidade-Relacionamento (MER): [Acessar](url)
+| Seção | Link de Acesso |
+| :--- | :---: |
+| **Diagrama Entidade-Relacionamento (DER)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20BrModelo.md#modelo-entidade-relacionamento-mer) |
+| **Diagrama feito no LucidChart** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20LucidChart.md#modelagem-do-banco-de-dados) |
+| **Modelo Entidade-Relacionamento (MER)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20L%C3%B3gico.md#diagrama-der-modelo-l%C3%B3gico) |
