@@ -1,10 +1,9 @@
-# 📚 Biblioteca Virtual
+# Biblioteca Virtual
 
 > Bem-vindo à documentação oficial do projeto **Biblioteca Virtual**!
 
----
-
-## 🧭 Navegação Rápida
+--
+## Navegação Rápida
 
 | Seção | Link de Acesso |
 | :--- | :---: |
