@@ -1,0 +1,2 @@
+# Utilidade
+-- como foi tratado em aula vamos usar ambos os códigos justamente para atualizar algo, mostrar dados, excluir dados, fazer relatórios das medias de notas dos livros, modificar ou unificar partes e para manter o sistema em ordem
