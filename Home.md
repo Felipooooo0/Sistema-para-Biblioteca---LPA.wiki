@@ -1,14 +1,86 @@
-# Biblioteca Virtual
+# Ball Breaker
 
-> Bem-vindo à documentação oficial do projeto **Biblioteca Virtual**!
+> **Projeto em construção**
 
-## Navegação Rápida
+## Integrantes
 
-| Seção | Link de Acesso |
-| :--- | :---: |
-| **Nome do Sistema** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md#ball-breaker) |
-| **Sobre o Projeto** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md) |
-| **Tecnologias Utilizadas** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md#tecnologias) |
-| **Estrutura do Sistema** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md#estrutura-do-sistema) |
-| **Requisitos Funcionais (RF)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md#requisitos-funcionais) |
-| **Requisitos Não Funcionais (RNF)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/README.md#requisitos-n%C3%A3o-funcionais) |
+- Felipe Gabriel Rossetto
+- Jônatas Levi Inacio Orica
+
+## Sobre o Projeto
+
+O **Ball Breaker** é um sistema para gerenciamento de uma **biblioteca virtual**, permitindo que usuários acessem um catálogo digital de e-books e que funcionários realizem o gerenciamento do acervo.
+
+> As ideias do projeto foram desenvolvidas por Felipe e Jônatas. A Inteligência Artificial foi utilizada apenas para revisão e organização deste README.
+
+---
+
+# Estrutura do Sistema
+
+O sistema será dividido em diferentes níveis de acesso, garantindo segurança e organização.
+
+## Cliente
+
+### Funcionalidades
+
+- Visualizar o catálogo de e-books disponíveis. 
+- Consultar o histórico de leitura. 
+- Adicionar livros aos favoritos.
+- Acessar o conteúdo dos e-books para leitura.
+
+---
+
+## Funcionário
+
+### Funcionalidades
+
+- Adicionar novos e-books ao catálogo.
+- Atualizar informações dos livros (sinopse, capa e arquivo).
+- Remover livros do catálogo.
+
+**Status:** Implementação iniciada.
+
+---
+
+# Requisitos Funcionais
+
+| Código | Descrição | Status |
+|--------|-----------|--------|
+| RF01 | O sistema deve permitir que o cliente visualize os e-books disponíveis, incluindo título, autor e sinopse. 
+| RF02 | O sistema deve exibir os e-books com acesso ativo do cliente. 
+| RF03 | O sistema deve exibir o histórico de livros já lidos pelo usuário.
+| RF04 | O funcionário deve cadastrar, editar e remover e-books do catálogo. 
+| RF05 | O sistema deve permitir que o usuário adicione livros aos favoritos. 
+| RF06 | O sistema deve permitir que o usuário acesse o conteúdo do e-book para leitura. 
+| RF07 | O sistema deve permitir que o usuário avalie os livros lidos.
+| RF08 | O sistema deve permitir que o usuário consiga mudar sua senha.
+| RF09 | O sistema deve impedir o download dos e-books pelos usuários.
+| RF10 | O sistema deve garantir que os funcionários possuam todas as permissões disponíveis para os clientes.
+
+---
+
+# Requisitos Não Funcionais
+
+| Código | Descrição |
+|--------|-----------|
+| RNF01 | As senhas devem ser armazenadas com hash bcrypt ou Argon2id (parâmetros conforme RFC 9106). Nunca em texto puro; salt único por usuário. |
+| RNF02 | Controle de acesso via RBAC com dois papéis (cliente, funcionario), sendo o papel funcionario um superconjunto das permissões de cliente. Autenticação por JWT com token de acesso de curta duração.|
+| RNF03 | O acesso ao arquivo do e-book deve ocorrer por URL assinada temporária (presigned URL), padrão compatível com API, com validade máxima de 15 minutos por link e renovação sob demanda. O link nunca deve ser exposto de forma pública ou permanente. |
+| RNF04 | O banco de dados deve usar MySQL 8.0+,(necessária para suporte a Foreign Keys), com regras explícitas de ON DELETE/ON UPDATE por relacionamento.|
+| RNF05 | Formatos aceitos: PDF para e-boos,JPG/PNG/WEBP para capas . |
+
+---
+
+# Tecnologias
+
+- Python
+- FastAPI
+- MySQL
+- HTML
+  
+
+---
+
+# Status do Projeto
+
+Atualmente o projeto encontra-se em desenvolvimento e novas funcionalidades serão adicionadas conforme o andamento da disciplina.
