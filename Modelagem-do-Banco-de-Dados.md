@@ -1,14 +1,11 @@
-# Modelagem do Banco de Dados
+# Modelo Entidade-Relacionamento (MER)
 
-> Esta seção apresenta a estrutura utilizada para modelar o banco de dados do sistema.
+O diagrama abaixo apresenta a modelagem conceitual do banco de dados do projeto, mostrando as entidades, seus atributos e os relacionamentos entre elas.
 
----
+<p align="center">
+  <img src="https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/DocumentoProjeto/assets/Conceitual_2.png" alt="Modelo Entidade-Relacionamento (MER)" width="950">
+</p>
 
-## Conteúdo
-
-| Seção | Link de Acesso |
-| :--- | :---: |
-| **Diagrama Entidade-Relacionamento (MER)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20BrModelo.md#modelo-entidade-relacionamento-mer) |
-| **Diagrama feito no LucidChart** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20LucidChart.md#modelagem-do-banco-de-dados) |
-| **Modelo Entidade-Relacionamento (DER)** | [Acessar Seção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20L%C3%B3gico.md#diagrama-der-modelo-l%C3%B3gico) |
-| **Diagrama de Caso de Uso** | [Acessar Secção](https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/Banco%20de%20Dados/Modelo%20UML%20(Casos%20de%20Uso).md) |
+<p align="center">
+  <strong>Figura 2 — Modelo Entidade-Relacionamento (MER) do sistema.</strong>
+</p>
