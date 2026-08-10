@@ -93,7 +93,7 @@ Tela onde o cliente pode consultar todos os livros marcados como favoritos para 
 Esta interface permite que usuário realize uma avaliação dos livros lidos.
 
 <p align="center">
-  <img src="https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/DocumentoProjeto/assets/imagem%20(4).png" width="420">
+  <img src="https://github.com/Felipooooo0/Sistema-para-Biblioteca---LPA/blob/main/DocumentoProjeto/assets/AVALIAXAO.png" width="420">
 </p>
 
 ---
