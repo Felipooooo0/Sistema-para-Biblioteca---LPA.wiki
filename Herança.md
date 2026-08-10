@@ -1,2 +1,2 @@
-# bibliotecario será herdada por cliente
--- nesse sentido criaremos um classe base que seria o cliente com as informações base de um usuario e com base nela criemos a subclasse bibliotecario que irá herdar ambas informações no cliente.
+# Bibliotecario é herdada por Cliente.
+# Cria-se uma classe base Cliente com as informações básicas de qualquer usuário. A subclasse Bibliotecario herda essas informações e adiciona os comportamentos exclusivos de gerenciamento do catálogo.
