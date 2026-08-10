@@ -14,7 +14,7 @@ A classe `Bibliotecario` herda da classe base `Cliente` a função de visualiza�
 | Classe | Método | Comportamento da Ação |
 | :--- | :--- | :--- |
 | **`Cliente`** | `visualizarCatalogo()` | Permite **apenas consultar** os livros e detalhes do acervo. |
-| **`Bibliotecario`** | `visualizarCatalogo()` | *(Override)* Permite consultar **e também alterar, excluir e adicionar** livros diretamente pela interface do catálogo. |
+| **`Bibliotecario`** | `visualizarCatalogo()` | Permite consultar **e também alterar, excluir e adicionar** livros diretamente pela interface do catálogo. |
 
 ---
 
