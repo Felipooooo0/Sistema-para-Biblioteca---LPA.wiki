@@ -19,7 +19,7 @@
 
 ## Objetivos da Arquitetura
 
-* **Atualização e Consulta:** Exibir dados em tempo real e atualizar estados (ex: status de leitura e perfil).
+* **Atualização e Consulta:** Exibir dados em tempo real e atualizar estados.
 * **Gerenciamento de Ciclo de Vida:** Permitir a exclusão segura e organizada de informações obsoletas.
 * **Integridade do Sistema:** Garantir a padronização e a ordem geral da aplicação.
 
