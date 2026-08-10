@@ -16,8 +16,9 @@ Armazena os dados fundamentais e as ações padrão que qualquer usuário do sis
 
 ### Comportamentos (Métodos)
 * `fazerLogin()` — Realiza autenticação no sistema.
-* `consultarAcervo()` — Pesquisa títulos e exemplares disponíveis.
-* `visualizarHistoricoEmprestimos()` — Exibe o histórico de empréstimos do usuário.
+* `consultarCatalogo()` — Pesquisa títulos e exemplares disponíveis.
+* `visualizarHistoricoDosLivrosLidos()` — Exibe o histórico de livros lidos pelo usuário.
+* `avaliarEbook()` — será uma nota para o livro lido. 
 
 ---
 
@@ -32,12 +33,10 @@ Herda **todas** as propriedades da classe `Cliente` e estende suas funcionalidad
 | Atributo | Tipo de Dado | Descrição |
 | :--- | :--- | :--- |
 | `registro_funcional` | `String` | Número de matrícula do funcionário |
-| `turno_trabalho` | `String` | Turno de atuação (Ex: Manhã, Tarde, Noite) |
 
 ### Comportamentos
 * `cadastrarLivro()` — Adiciona novos títulos e exemplares ao acervo.
 * `editarOuRemoverLivro()` — Atualiza dados ou remove livros do catálogo.
-* `gerenciarPermissoesEPendencias()` — Controla bloqueios, multas e permissões de clientes.
 
 ---
 
