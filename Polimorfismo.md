@@ -1,2 +1,1 @@
-# polimorfismo entre cliente e bibliotecario
--- como tido na herança,o bibliotecario ira herdar de cliente e a função de poder vizualizar e suas informações, porem o bibliotecario tera um override de tambem poder alterar,exluir e adicionar mais livros no catalogo.
+# Bibliotecario herda de Cliente a função de visualização, mas faz override dela para também poder alterar, excluir e adicionar livros ao catálogo — a mesma ação se comporta de forma diferente dependendo da classe que a executa.
