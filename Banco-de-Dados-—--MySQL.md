@@ -1,4 +1,4 @@
-CREATE DATABASE IF NOT EXISTS biblioteca_digital;
+`CREATE DATABASE IF NOT EXISTS biblioteca_digital;
 USE biblioteca_digital;
 CREATE TABLE Autor (
     Autor_ID INT AUTO_INCREMENT PRIMARY KEY,
@@ -273,4 +273,4 @@ CALL sp_InserirEBook('Fahrenheit 451', 2, 1, 1953, 256, 'Sociedade onde livros s
 CALL sp_ExcluirAvaliacao(1);
 CALL sp_ListarEBooksPorFaixaPaginas(100, 300);
 CALL sp_ListarEBooksOrdenadosPorAno('ASC');
- 
+ `
