@@ -88,21 +88,7 @@ CREATE TABLE Bibliotecario_EBook (
     FOREIGN KEY (Biblio_ID) REFERENCES Bibliotecario(Biblio_ID) ON DELETE CASCADE, 
     FOREIGN KEY (EBook_ID) REFERENCES EBook(EBook_ID) ON DELETE CASCADE 
 ); 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
 -- ======================================================================================================= 
 --     INSERINDO OS VALORES NA TABELA** 
 -- ======================================================================================================= 
@@ -183,11 +169,6 @@ INSERT INTO Bibliotecario_EBook (Biblio_ID, EBook_ID) VALUES 
  
  
  
-  
-
-  
-
-  
 
 -- ======================================================= 
 --     FUNÇÕES 
@@ -262,8 +243,6 @@ BEGIN
     RETURN dias_lendo; 
 END // 
 
-  
-
 -- 4. Função: Estado de Leitura 
 DROP FUNCTION IF EXISTS estado_leitura // 
 CREATE FUNCTION estado_leitura(idAluno INT, idLivro INT) 
@@ -318,17 +297,10 @@ END //
 
   
 
-  
 
 DELIMITER ; 
 
-  
-
-  
-
 -- DEMONSTRAÇÕES 
-
-  
 
 -- Teste da Função 1: Retorna a porcentagem lida do livro 1 pelo usuário 1 
 SELECT Progresso_Leitura_Porcent(1, 1) AS Porcentagem_Lida; 
