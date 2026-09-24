@@ -69,6 +69,10 @@ DROP DATABASE IF EXISTS biblioteca_digital;
 CREATE DATABASE IF NOT EXISTS biblioteca_digital;
 USE biblioteca_digital;
 
+-- ============================================================================
+-- ESTRUTURA DO BANCO DE DADOS (TABELAS)
+-- ============================================================================
+
 CREATE TABLE Autor (
     Autor_ID INT AUTO_INCREMENT PRIMARY KEY,
     Nome VARCHAR(255) NOT NULL
@@ -133,7 +137,6 @@ CREATE TABLE Catalogo (
     Descricao TEXT
 );
 
--- 2. Tabela Intermediária (liga N catálogos a N e-books)
 CREATE TABLE Catalogo_EBook (
     ID_Catag INT NOT NULL,
     ID_EBook INT NOT NULL,
@@ -141,7 +144,6 @@ CREATE TABLE Catalogo_EBook (
     FOREIGN KEY (ID_Catag) REFERENCES Catalogo(ID_Catag) ON DELETE CASCADE,
     FOREIGN KEY (ID_EBook) REFERENCES EBook(EBook_ID) ON DELETE CASCADE
 );
-
 
 CREATE TABLE Usuario_Catalogo (
     User_ID INT NOT NULL,
@@ -159,7 +161,10 @@ CREATE TABLE Bibliotecario_EBook (
     FOREIGN KEY (EBook_ID) REFERENCES EBook(EBook_ID) ON DELETE CASCADE
 );
 
--- INSERINDO DADOS NA TABELA
+-- ============================================================================
+-- INSERÇÃO DE DADOS INICIAIS
+-- ============================================================================
+
 INSERT INTO Autor (Nome) VALUES 
 ('Machado de Assis'),
 ('George Orwell');
@@ -189,37 +194,26 @@ INSERT INTO Progresso_Livro (Atualizacao, Pagina_Lidas, User_ID, EBook_ID) VALUE
 ('2024-05-10', 100, 1, 1),
 ('2024-05-12', 50, 2, 2);
 
--- 1. Inserindo alguns catálogos de teste
 INSERT INTO Catalogo (Nome, Descricao) VALUES
 ('Tecnologia e Programação', 'Livros sobre desenvolvimento de software, dados e tecnologia em geral.'),
 ('Ficção Científica', 'Obras de ficção com temas futuristas e tecnológicos.'),
 ('Desenvolvimento Pessoal', 'Livros focados em produtividade, hábitos e crescimento pessoal.');
 
--- 2. Vinculando os e-books aos catálogos na tabela intermediária
--- Nota: Certifique-se de que os IDs dos e-books (ex: 1, 2, 3, 4, 5) já existam na sua tabela EBook.
-
--- Para o Catálogo 1 (Tecnologia): associando os e-books ID 1, 2 e 3
 INSERT INTO Catalogo_EBook (ID_Catag, ID_EBook) VALUES
-(1, 1),
-(1, 2),
-(1, 3);
-
--- Para o Catálogo 2 (Ficção Científica): associando os e-books ID 2 e 4
-INSERT INTO Catalogo_EBook (ID_Catag, ID_EBook) VALUES
-(2, 2),
-(2, 3);
-
--- Para o Catálogo 3 (Desenvolvimento Pessoal): associando o e-book ID 5
-INSERT INTO Catalogo_EBook (ID_Catag, ID_EBook) VALUES
+(1, 1), (1, 2), (1, 3),
+(2, 2), (2, 3),
 (3, 1);
 
 INSERT INTO Bibliotecario_EBook (Biblio_ID, EBook_ID) VALUES 
 (1, 1),
 (2, 2);
 
+-- ============================================================================
 -- PROCEDURES
+-- ============================================================================
 DELIMITER //
 
+-- Busca livros pelo título
 CREATE PROCEDURE sp_BuscarEBookPorTitulo(IN p_Titulo VARCHAR(255))
 BEGIN
     SELECT 
@@ -234,6 +228,7 @@ BEGIN
     WHERE e.Titulo LIKE CONCAT('%', p_Titulo, '%');
 END //
 
+-- Cadastra um novo livro
 CREATE PROCEDURE sp_InserirEBook(
     IN p_Titulo VARCHAR(255),
     IN p_Autor_ID INT,
@@ -248,11 +243,13 @@ BEGIN
     VALUES (p_Titulo, p_Autor_ID, p_Ctego_ID, p_Ano, p_Paginas, p_Descricao, p_Capa);
 END //
 
+-- Remove uma avaliação
 CREATE PROCEDURE sp_ExcluirAvaliacao(IN p_Avac_ID INT)
 BEGIN
     DELETE FROM Avaliacao WHERE Avac_ID = p_Avac_ID;
 END //
 
+-- Filtra livros por quantidade de páginas
 CREATE PROCEDURE sp_ListarEBooksPorFaixaPaginas(
     IN p_MinPaginas INT,
     IN p_MaxPaginas INT
@@ -263,6 +260,7 @@ BEGIN
     WHERE Paginas BETWEEN p_MinPaginas AND p_MaxPaginas;
 END //
 
+-- Ordena livros por ano de publicação
 CREATE PROCEDURE sp_ListarEBooksOrdenadosPorAno(IN p_Ordem VARCHAR(4))
 BEGIN
     IF UPPER(p_Ordem) = 'DESC' THEN
@@ -274,7 +272,7 @@ END //
 
 DELIMITER ;
 
--- TESTES DAS PROCEDURES
+-- Execução de testes das procedures
 CALL sp_BuscarEBookPorTitulo('Dom');
 CALL sp_BuscarEBookPorTitulo('1984');
 CALL sp_BuscarEBookPorTitulo('Revolução');
@@ -294,10 +292,12 @@ CALL sp_ExcluirAvaliacao(1);
 CALL sp_ListarEBooksPorFaixaPaginas(100, 300);
 CALL sp_ListarEBooksOrdenadosPorAno('ASC');
 
--- FUNÇÕES
+-- ============================================================================
+-- FUNÇÕES (FUNCTIONS)
+-- ============================================================================
 DELIMITER //
 
--- 1. Porcentagem do Progresso de Leitura (Corrigida)
+-- Calcula a porcentagem do livro lida pelo usuário
 DROP FUNCTION IF EXISTS Progresso_Leitura_Porcent //
 CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
 RETURNS INT
@@ -326,7 +326,7 @@ BEGIN
     END IF;
 END //
 
--- 2. Média de Avaliação do Livro
+-- Calcula a média de notas recebidas por um livro
 DROP FUNCTION IF EXISTS Media_Avaliacao //
 CREATE FUNCTION Media_Avaliacao(idLivro INT)
 RETURNS DECIMAL(3,2)
@@ -341,7 +341,7 @@ BEGIN
     RETURN v_media;
 END // 
 
--- 3. Tempo Estimado de Leitura (em dias)
+-- Estima o tempo de leitura em dias baseando-se em 20 páginas por dia
 DROP FUNCTION IF EXISTS estim_tempo_leitura //
 CREATE FUNCTION estim_tempo_leitura(idLivro INT)
 RETURNS INT
@@ -359,7 +359,7 @@ BEGIN
     RETURN dias_lendo;
 END //
 
--- 4. Estado de Leitura
+-- Retorna o status atual de leitura do usuário
 DROP FUNCTION IF EXISTS estado_leitura //
 CREATE FUNCTION estado_leitura(idAluno INT, idLivro INT)
 RETURNS VARCHAR(25)
@@ -388,7 +388,7 @@ BEGIN
     RETURN status_resultado;
 END //
 
--- 5. Total de livros lidos pelo usuário (Corrigida)
+-- Retorna o total de livros totalmente lidos por um usuário
 DROP FUNCTION IF EXISTS total_livros_lidos_usuario //
 CREATE FUNCTION total_livros_lidos_usuario(idAluno INT)
 RETURNS INT
@@ -406,7 +406,7 @@ END //
 
 DELIMITER ;
 
--- TESTES DAS FUNÇÕES
+-- Execução de testes das funções
 SELECT Progresso_Leitura_Porcent(1, 1) AS Porcentagem_Lida;
 SELECT Media_Avaliacao(1) AS Media_Nota_Livro;
 SELECT estim_tempo_leitura(2) AS Dias_Estimados;
@@ -428,35 +428,36 @@ SELECT
     total_livros_lidos_usuario(User_ID) AS Qtd_Livros_Lidos
 FROM Usuario;
 
+-- ============================================================================
+-- VIEWS E SUAS CHAMADAS
+-- ============================================================================
+
+-- View do Dashboard de Leitura (contadores de status)
 CREATE OR REPLACE VIEW vw_dashboard_leitura AS
 SELECT 
     u.User_ID,
     u.Nome AS Nome_Usuario,
-    
-    -- Quantidade de livros em andamento (Páginas lidas > 0 e menor que o total)
     COUNT(DISTINCT CASE 
         WHEN pl.Pagina_Lidas > 0 AND pl.Pagina_Lidas < e.Paginas THEN pl.EBook_ID 
     END) AS Livros_Lendo,
-    
-    -- Quantidade de livros concluídos (Páginas lidas >= Total de páginas)
     COUNT(DISTINCT CASE 
         WHEN pl.Pagina_Lidas >= e.Paginas THEN pl.EBook_ID 
     END) AS Livros_Lidos,
-    
-    -- Quantidade de livros salvos em catálogos do usuário
     (
         SELECT COUNT(DISTINCT ce.ID_EBook)
         FROM Usuario_Catalogo uc
         INNER JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag
         WHERE uc.User_ID = u.User_ID
     ) AS Livros_Salvos
-
 FROM Usuario u
 LEFT JOIN Progresso_Livro pl ON u.User_ID = pl.User_ID
 LEFT JOIN EBook e ON pl.EBook_ID = e.EBook_ID
 GROUP BY u.User_ID, u.Nome;
 
+-- Consulta da view do Dashboard
+SELECT * FROM vw_dashboard_leitura;
 
+-- View da Biblioteca Pessoal do Usuário
 CREATE OR REPLACE VIEW vw_meus_livros AS
 SELECT DISTINCT
     u.User_ID,
@@ -465,20 +466,16 @@ SELECT DISTINCT
     a.Nome AS Autor,
     c.Nome AS Categoria,
     e.Capa,
-    
-    -- Status derivado do progresso ou salvos
     CASE 
         WHEN pl.Pagina_Lidas >= e.Paginas THEN 'Lido'
         WHEN pl.Pagina_Lidas > 0 AND pl.Pagina_Lidas < e.Paginas THEN 'Em Andamento'
         WHEN uc.User_ID IS NOT NULL THEN 'Salvo / Favorito'
         ELSE 'Não iniciado'
     END AS Status_Secao,
-    
     IFNULL(pl.Pagina_Lidas, 0) AS Paginas_Lidas,
     e.Paginas AS Total_Paginas,
     Progresso_Leitura_Porcent(u.User_ID, e.EBook_ID) AS Porcentagem_Concluida,
     pl.Atualizacao AS Ultima_Atualizacao
-
 FROM Usuario u
 LEFT JOIN Progresso_Livro pl ON u.User_ID = pl.User_ID
 LEFT JOIN EBook e ON pl.EBook_ID = e.EBook_ID
@@ -488,7 +485,10 @@ LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
 LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
 WHERE pl.EBook_ID IS NOT NULL OR ce.ID_EBook IS NOT NULL;
 
--- 3.1 Página Principal (Visão Geral do Acervo para Exploração)
+-- Consulta da view da Biblioteca Pessoal
+SELECT * FROM vw_meus_livros;
+
+-- View do Catálogo Principal para exploração
 CREATE OR REPLACE VIEW vw_catalogo_principal AS
 SELECT 
     e.EBook_ID,
@@ -505,8 +505,10 @@ FROM EBook e
 INNER JOIN Autor a ON e.Autor_ID = a.Autor_ID
 INNER JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID;
 
--- 3.2 Gerenciador de Livros do Usuário
--- Visão unificada de coleções e status de leitura por usuário para gerenciar interações
+-- Consulta da view do Catálogo Principal
+SELECT * FROM vw_catalogo_principal;
+
+-- View do Gerenciador do Usuário
 CREATE OR REPLACE VIEW vw_gerenciador_usuario AS
 SELECT 
     u.User_ID,
@@ -523,7 +525,10 @@ LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
 LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
 LEFT JOIN Catalogo cat ON ce.ID_Catag = cat.ID_Catag;
 
+-- Consulta da view do Gerenciador do Usuário
+SELECT * FROM vw_gerenciador_usuario;
 
+-- View de Configurações da Conta e Perfil
 CREATE OR REPLACE VIEW vw_configuracoes_conta AS
 SELECT 
     u.User_ID,
@@ -538,4 +543,80 @@ SELECT
     b.Matricula AS Matricula_Bibliotecario
 FROM Usuario u
 LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
+
+-- Consulta da view de Configurações da Conta
+SELECT * FROM vw_configuracoes_conta;
+
+
+/*
+CREATE PROCEDURE sp_InserirEBook(
+    IN p_Titulo VARCHAR(255),
+    IN p_Autor_ID INT,
+    IN p_Ctego_ID INT,
+    IN p_Ano INT,
+    IN p_Paginas INT,
+    IN p_Descricao TEXT,
+    IN p_Capa VARCHAR(255)
+)
+
+BEGIN
+    INSERT INTO EBook (Titulo, Autor_ID, Ctego_ID, Ano, Paginas, Descricao, Capa)
+    VALUES (p_Titulo, p_Autor_ID, p_Ctego_ID, p_Ano, p_Paginas, p_Descricao, p_Capa);
+END //
+*/
+
+-- A chamada da procedure acima:
+-- CALL sp_InserirEBook('AuthenticGames: Vivendo uma Vida Autêntica 2', 1, 2, 2014, 648, 'Conto clássico sobre a loucura e a razão.', '/capas/authenticgames.jpg');
+
+/*
+CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
+RETURNS INT
+READS SQL DATA
+BEGIN
+    DECLARE qtd_pagina_total INT DEFAULT 0;
+    DECLARE paginas_lidas INT DEFAULT 0;
+    DECLARE prcnt_calculado INT DEFAULT 0;
+    
+    SELECT Paginas INTO qtd_pagina_total 
+    FROM EBook 
+    WHERE EBook_ID = idLivro;
+    
+    SELECT Pagina_Lidas INTO paginas_lidas 
+    FROM Progresso_Livro 
+    WHERE EBook_ID = idLivro AND User_ID = idAluno;
+    
+    IF qtd_pagina_total > 0 AND paginas_lidas IS NOT NULL THEN
+        SET prcnt_calculado = ROUND((paginas_lidas / qtd_pagina_total) * 100);
+        IF prcnt_calculado > 100 THEN
+            SET prcnt_calculado = 100;
+        END IF;
+        RETURN prcnt_calculado;
+    ELSE
+        RETURN 0;
+    END IF;
+END //
+*/
+
+-- Chamada da function:
+-- SELECT Progresso_Leitura_Porcent(1, 1) AS Porcentagem_Progresso;
+
+/*
+CREATE OR REPLACE VIEW vw_configuracoes_conta AS
+SELECT 
+    u.User_ID,
+    u.Nome,
+    u.Email,
+    u.CPF,
+    u.Data_nasc,
+    CASE 
+        WHEN b.Biblio_ID IS NOT NULL THEN 'Bibliotecário'
+        ELSE 'Leitor'
+    END AS Tipo_Perfil,
+    b.Matricula AS Matricula_Bibliotecario
+FROM Usuario u
+LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
+*/
+
+-- Chamando a view
+-- SELECT * FROM vw_configuracoes_conta;
 ```
