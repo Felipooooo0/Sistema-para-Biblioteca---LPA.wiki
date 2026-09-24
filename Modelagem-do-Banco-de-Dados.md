@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Figura 4 — Diagrama de Caso de Uso do sistema.</strong>
+  <strong>Figura 1 — Diagrama de Caso de Uso do sistema.</strong>
 </p>
 
 # Modelo Entidade-Relacionamento (MER)
