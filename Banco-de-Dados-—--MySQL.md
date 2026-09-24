@@ -42,6 +42,21 @@ BEGIN
     END IF;
 END //
 
+CREATE OR REPLACE VIEW vw_configuracoes_conta AS
+SELECT 
+    u.User_ID,
+    u.Nome,
+    u.Email,
+    u.CPF,
+    u.Data_nasc,
+    CASE 
+        WHEN b.Biblio_ID IS NOT NULL THEN 'Bibliotecário'
+        ELSE 'Leitor'
+    END AS Tipo_Perfil,
+    b.Matricula AS Matricula_Bibliotecario
+FROM Usuario u
+LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
+
 ```
 
 ```sql
@@ -407,4 +422,115 @@ SELECT
     Email,
     total_livros_lidos_usuario(User_ID) AS Qtd_Livros_Lidos
 FROM Usuario;
+
+CREATE OR REPLACE VIEW vw_dashboard_leitura AS
+SELECT 
+    u.User_ID,
+    u.Nome AS Nome_Usuario,
+    
+    -- Quantidade de livros em andamento (Páginas lidas > 0 e menor que o total)
+    COUNT(DISTINCT CASE 
+        WHEN pl.Pagina_Lidas > 0 AND pl.Pagina_Lidas < e.Paginas THEN pl.EBook_ID 
+    END) AS Livros_Lendo,
+    
+    -- Quantidade de livros concluídos (Páginas lidas >= Total de páginas)
+    COUNT(DISTINCT CASE 
+        WHEN pl.Pagina_Lidas >= e.Paginas THEN pl.EBook_ID 
+    END) AS Livros_Lidos,
+    
+    -- Quantidade de livros salvos em catálogos do usuário
+    (
+        SELECT COUNT(DISTINCT ce.ID_EBook)
+        FROM Usuario_Catalogo uc
+        INNER JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag
+        WHERE uc.User_ID = u.User_ID
+    ) AS Livros_Salvos
+
+FROM Usuario u
+LEFT JOIN Progresso_Livro pl ON u.User_ID = pl.User_ID
+LEFT JOIN EBook e ON pl.EBook_ID = e.EBook_ID
+GROUP BY u.User_ID, u.Nome;
+
+
+CREATE OR REPLACE VIEW vw_meus_livros AS
+SELECT DISTINCT
+    u.User_ID,
+    e.EBook_ID,
+    e.Titulo,
+    a.Nome AS Autor,
+    c.Nome AS Categoria,
+    e.Capa,
+    
+    -- Status derivado do progresso ou salvos
+    CASE 
+        WHEN pl.Pagina_Lidas >= e.Paginas THEN 'Lido'
+        WHEN pl.Pagina_Lidas > 0 AND pl.Pagina_Lidas < e.Paginas THEN 'Em Andamento'
+        WHEN uc.User_ID IS NOT NULL THEN 'Salvo / Favorito'
+        ELSE 'Não iniciado'
+    END AS Status_Secao,
+    
+    IFNULL(pl.Pagina_Lidas, 0) AS Paginas_Lidas,
+    e.Paginas AS Total_Paginas,
+    Progresso_Leitura_Porcent(u.User_ID, e.EBook_ID) AS Porcentagem_Concluida,
+    pl.Atualizacao AS Ultima_Atualizacao
+
+FROM Usuario u
+LEFT JOIN Progresso_Livro pl ON u.User_ID = pl.User_ID
+LEFT JOIN EBook e ON pl.EBook_ID = e.EBook_ID
+LEFT JOIN Autor a ON e.Autor_ID = a.Autor_ID
+LEFT JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID
+LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
+LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
+WHERE pl.EBook_ID IS NOT NULL OR ce.ID_EBook IS NOT NULL;
+
+-- 3.1 Página Principal (Visão Geral do Acervo para Exploração)
+CREATE OR REPLACE VIEW vw_catalogo_principal AS
+SELECT 
+    e.EBook_ID,
+    e.Titulo,
+    a.Nome AS Autor,
+    c.Nome AS Categoria,
+    e.Ano,
+    e.Paginas,
+    e.Descricao,
+    e.Capa,
+    Media_Avaliacao(e.EBook_ID) AS Avaliacao_Media,
+    estim_tempo_leitura(e.EBook_ID) AS Dias_Estimados_Leitura
+FROM EBook e
+INNER JOIN Autor a ON e.Autor_ID = a.Autor_ID
+INNER JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID;
+
+-- 3.2 Gerenciador de Livros do Usuário
+-- Visão unificada de coleções e status de leitura por usuário para gerenciar interações
+CREATE OR REPLACE VIEW vw_gerenciador_usuario AS
+SELECT 
+    u.User_ID,
+    u.Nome AS Nome_Usuario,
+    e.EBook_ID,
+    e.Titulo,
+    cat.Nome AS Nome_Catalogo,
+    estado_leitura(u.User_ID, e.EBook_ID) AS Status_Leitura,
+    Progresso_Leitura_Porcent(u.User_ID, e.EBook_ID) AS Porcentagem_Progresso,
+    Media_Avaliacao(e.EBook_ID) AS Minha_Ou_Geral_Avaliacao
+FROM Usuario u
+CROSS JOIN EBook e
+LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
+LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
+LEFT JOIN Catalogo cat ON ce.ID_Catag = cat.ID_Catag;
+
+
+CREATE OR REPLACE VIEW vw_configuracoes_conta AS
+SELECT 
+    u.User_ID,
+    u.Nome,
+    u.Email,
+    u.CPF,
+    u.Data_nasc,
+    CASE 
+        WHEN b.Biblio_ID IS NOT NULL THEN 'Bibliotecário'
+        ELSE 'Leitor'
+    END AS Tipo_Perfil,
+    b.Matricula AS Matricula_Bibliotecario
+FROM Usuario u
+LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
 ```
