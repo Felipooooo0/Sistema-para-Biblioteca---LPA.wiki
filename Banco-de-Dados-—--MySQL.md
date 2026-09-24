@@ -1,3 +1,49 @@
+# APRESENTAR
+```sql
+CREATE PROCEDURE sp_InserirEBook(
+    IN p_Titulo VARCHAR(255),
+    IN p_Autor_ID INT,
+    IN p_Ctego_ID INT,
+    IN p_Ano INT,
+    IN p_Paginas INT,
+    IN p_Descricao TEXT,
+    IN p_Capa VARCHAR(255)
+)
+
+BEGIN
+    INSERT INTO EBook (Titulo, Autor_ID, Ctego_ID, Ano, Paginas, Descricao, Capa)
+    VALUES (p_Titulo, p_Autor_ID, p_Ctego_ID, p_Ano, p_Paginas, p_Descricao, p_Capa);
+END //
+
+CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
+RETURNS INT
+READS SQL DATA
+BEGIN
+    DECLARE qtd_pagina_total INT DEFAULT 0;
+    DECLARE paginas_lidas INT DEFAULT 0;
+    DECLARE prcnt_calculado INT DEFAULT 0;
+    
+    SELECT Paginas INTO qtd_pagina_total 
+    FROM EBook 
+    WHERE EBook_ID = idLivro;
+    
+    SELECT Pagina_Lidas INTO paginas_lidas 
+    FROM Progresso_Livro 
+    WHERE EBook_ID = idLivro AND User_ID = idAluno;
+    
+    IF qtd_pagina_total > 0 AND paginas_lidas IS NOT NULL THEN
+        SET prcnt_calculado = ROUND((paginas_lidas / qtd_pagina_total) * 100);
+        IF prcnt_calculado > 100 THEN
+            SET prcnt_calculado = 100;
+        END IF;
+        RETURN prcnt_calculado;
+    ELSE
+        RETURN 0;
+    END IF;
+END //
+
+```
+
 ```sql
 DROP DATABASE IF EXISTS biblioteca_digital;
 CREATE DATABASE IF NOT EXISTS biblioteca_digital;
