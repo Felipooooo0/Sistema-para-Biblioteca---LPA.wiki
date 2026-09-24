@@ -1,5 +1,7 @@
 # APRESENTAR:
+
 ```sql
+-- Inserir um Ebook no catalogo
 CREATE PROCEDURE sp_InserirEBook(
     IN p_Titulo VARCHAR(255),
     IN p_Autor_ID INT,
@@ -15,6 +17,7 @@ BEGIN
     VALUES (p_Titulo, p_Autor_ID, p_Ctego_ID, p_Ano, p_Paginas, p_Descricao, p_Capa);
 END //
 
+-- Calcular a Procentagem lida pelo usuario
 CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
 RETURNS INT
 READS SQL DATA
@@ -42,6 +45,8 @@ BEGIN
     END IF;
 END //
 
+
+-- verificar status do usuario
 CREATE OR REPLACE VIEW vw_configuracoes_conta AS
 SELECT 
     u.User_ID,
