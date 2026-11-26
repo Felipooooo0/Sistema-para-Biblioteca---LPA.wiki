@@ -119,7 +119,7 @@ CREATE TABLE EBook (
     Ano INT,
     Paginas INT,
     Descricao TEXT,
-    Capa VARCHAR(512),
+    Capa VARCHAR(1024),
     FOREIGN KEY (Autor_ID) REFERENCES Autor(Autor_ID) ON DELETE RESTRICT,
     FOREIGN KEY (Ctego_ID) REFERENCES Categoria(Ctego_ID) ON DELETE RESTRICT
 );
@@ -329,7 +329,7 @@ CREATE PROCEDURE sp_InserirEBook(
     IN p_Ano INT,
     IN p_Paginas INT,
     IN p_Descricao TEXT,
-    IN p_Capa VARCHAR(255)
+    IN p_Capa VARCHAR(1024)
 )
 BEGIN
     INSERT INTO EBook (Titulo, Autor_ID, Ctego_ID, Ano, Paginas, Descricao, Capa)
