@@ -1,4 +1,82 @@
-BANCO DE DADOS ATUALIZADO:
+# Banco de Dados — `biblioteca_digital` (Atualizado)
+
+> **SGBD:** MySQL / MariaDB  
+> **Schema:** `biblioteca_digital`
+
+Documentação completa da estrutura relacional, dados iniciais (seeds), *Stored Procedures*, *Functions* e *Views* do sistema de biblioteca digital.
+
+---
+
+## Sumário
+1. [Visão Geral das Tabelas](#1-visão-geral-das-tabelas)
+2. [Stored Procedures](#2-stored-procedures)
+3. [Stored Functions](#3-stored-functions)
+4. [Views](#4-views)
+5. [Script SQL Completo](#5-script-sql-completo)
+
+---
+
+## 1. Visão Geral das Tabelas
+
+| Tabela | Chave Primária | Chaves Estrangeiras | Descrição |
+| :--- | :--- | :--- | :--- |
+| `Autor` | `Autor_ID` | — | Cadastro de autores das obras. |
+| `Categoria` | `Ctego_ID` | — | Gêneros e categorias literárias/técnicas. |
+| `Usuario` | `User_ID` | — | Usuários cadastrados na plataforma (leitores e equipe). |
+| `Bibliotecario` | `Biblio_ID` | `User_ID` → `Usuario` | Especialização de usuário com matrícula funcional. |
+| `Administrador` | `Adm_ID` | `Biblio_ID` → `Bibliotecario` | Bibliotecário com permissão administrativa e senha CRUD. |
+| `EBook` | `EBook_ID` | `Autor_ID` → `Autor`<br>`Ctego_ID` → `Categoria` | Acervo digital com metadados e URL de capa. |
+| `Avaliacao` | `Avac_ID` | `User_ID` → `Usuario`<br>`EBook_ID` → `EBook` | Notas atribuídas pelos usuários aos e-books. |
+| `Progresso_Livro` | `Progresso_ID` | `User_ID` → `Usuario`<br>`EBook_ID` → `EBook` | Controle de páginas lidas e data da última atualização. |
+| `Catalogo` | `ID_Catag` | — | Coleções temáticas de curadoria da biblioteca. |
+| `Catalogo_EBook` | `(ID_Catag, ID_EBook)` | `ID_Catag` → `Catalogo`<br>`ID_EBook` → `EBook` | Relacionamento **N:N** entre catálogos e e-books. |
+| `Usuario_Catalogo` | `(User_ID, ID_Catag)` | `User_ID` → `Usuario`<br>`ID_Catag` → `Catalogo` | Relacionamento **N:N** de catálogos salvos pelos usuários. |
+| `Bibliotecario_EBook` | `(Biblio_ID, EBook_ID)` | `Biblio_ID` → `Bibliotecario`<br>`EBook_ID` → `EBook` | Relacionamento **N:N** de e-books gerenciados por bibliotecários. |
+
+---
+
+## 2. Stored Procedures
+
+| Procedure | Parâmetros | Finalidade |
+| :--- | :--- | :--- |
+| `sp_BuscarEBookPorTitulo` | `IN p_Titulo VARCHAR(255)` | Pesquisa e-books por trecho do título com `JOIN` em Autor e Categoria. |
+| `sp_InserirEBook` | `p_Titulo`, `p_Autor_ID`, `p_Ctego_ID`, `p_Ano`, `p_Paginas`, `p_Descricao`, `p_Capa` | Insere um novo e-book no acervo. |
+| `sp_ExcluirAvaliacao` | `IN p_Avac_ID INT` | Remove uma avaliação específica pelo ID. |
+| `sp_ListarEBooksPorFaixaPaginas` | `IN p_MinPaginas INT`, `IN p_MaxPaginas INT` | Filtra e-books dentro de um intervalo de páginas (`BETWEEN`). |
+| `sp_ListarEBooksOrdenadosPorAno` | `IN p_Ordem VARCHAR(4)` | Lista e-books ordenados por ano de publicação (`ASC` ou `DESC`). |
+
+---
+
+## 3. Stored Functions
+
+| Function | Parâmetros | Retorno | Regra de Negócio |
+| :--- | :--- | :--- | :--- |
+| `Progresso_Leitura_Porcent` | `(idAluno INT, idLivro INT)` | `INT` | Calcula o percentual concluído (`0` a `100%`) com base nas páginas lidas. |
+| `Media_Avaliacao` | `(idLivro INT)` | `DECIMAL(3,2)` | Calcula a média das notas do e-book (retorna `0.00` se não houver avaliações). |
+| `estim_tempo_leitura` | `(idLivro INT)` | `INT` | Estima os dias necessários para leitura considerando o ritmo de **20 páginas/dia**. |
+| `estado_leitura` | `(idAluno INT, idLivro INT)` | `VARCHAR(25)` | Classifica o status do leitor como `'Não iniciou'`, `'Lendo'` ou `'Leu'`. |
+| `total_livros_lidos_usuario` | `(idAluno INT)` | `INT` | Conta quantos e-books o usuário já concluiu integralmente. |
+
+---
+
+## 4. Views
+
+| View | Objetivo |
+| :--- | :--- |
+| `vw_dashboard_leitura` | Consolida contadores por usuário: `Livros_Lendo`, `Livros_Lidos` e `Livros_Salvos`. |
+| `vw_meus_livros` | Exibe a estante pessoal do usuário com status (`Lido`, `Em Andamento`, `Salvo / Favorito`), páginas e porcentagem. |
+| `vw_catalogo_principal` | Alimenta a vitrine de exploração com autor, categoria, média de avaliação e tempo estimado de leitura. |
+| `vw_gerenciador_usuario` | Cruza usuários e e-books exibindo catálogo vinculado, status, progresso e avaliação. |
+| `vw_configuracoes_conta` | Retorna dados cadastrais do usuário e identifica se o perfil é `Bibliotecário` ou `Leitor`. |
+
+---
+
+## 5. Script SQL Completo
+
+<details>
+<summary><strong>Clique para expandir o código SQL completo (DDL + Seeds + Procedures + Functions + Views)</strong></summary>
+
+```sql
 DROP DATABASE IF EXISTS biblioteca_digital;
 CREATE DATABASE IF NOT EXISTS biblioteca_digital;
 USE biblioteca_digital;
@@ -106,9 +184,7 @@ CREATE TABLE Administrador (
 -- INSERÇÃO DE DADOS INICIAIS
 -- ============================================================================
 
--- ============================================================================
 -- 1. AUTORES E CATEGORIAS
--- ============================================================================
 INSERT INTO Autor (Nome) VALUES
 ('Machado de Assis'),
 ('George Orwell'),
@@ -122,9 +198,7 @@ INSERT INTO Categoria (Nome) VALUES
 ('Engenharia de Software'),
 ('Desenvolvimento Pessoal');
 
--- ============================================================================
 -- 2. USUÁRIOS (6 usuários para testes variados)
--- ============================================================================
 INSERT INTO Usuario (Nome, Email, Senha, CPF, Data_nasc) VALUES
 ('Carlos Eduardo', 'carlos.eduardo@email.com', '$2y$10$hash_carlos_456', '987.654.321-11', '1988-11-23'),
 ('Ana Silva', 'ana.silva@email.com', '$2y$10$hash_ana_123', '123.456.789-00', '1995-04-12'),
@@ -133,9 +207,7 @@ INSERT INTO Usuario (Nome, Email, Senha, CPF, Data_nasc) VALUES
 ('Beatriz Almeida', 'beatriz.almeida@email.com', '$2y$10$hash_beatriz_654', '654.987.321-44', '1997-06-05'),
 ('Rafael Oliveira', 'rafael.oliveira@email.com', '$2y$10$hash_rafael_987', '789.123.456-55', '1985-03-14');
 
--- ============================================================================
 -- 3. BIBLIOTECÁRIOS E ADMINISTRADORES
--- ============================================================================
 INSERT INTO Bibliotecario (User_ID, Matricula) VALUES
 (1, 'BIB-2024-001'),
 (2, 'BIB-2024-002');
@@ -144,32 +216,28 @@ INSERT INTO Administrador (Adm_ID, Biblio_ID, Senha_CRUD) VALUES
 (12345, 1, 'BurrBurrBatapim'),
 (12346, 2, 'AdminCRUD#2026');
 
--- ============================================================================
 -- 4. EBOOKS (com URLs de imagens online válidas)
--- ============================================================================
 INSERT INTO EBook (Titulo, Autor_ID, Ctego_ID, Ano, Paginas, Descricao, Capa) VALUES
 ('Dom Casmurro', 1, 2, 1899, 256,
  'Romance clássico sobre a dúvida de Bentinho em relação à fidelidade de Capitu.',
- 'https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg'),
+ '[https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg](https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg)'),
 ('1984', 2, 1, 1949, 328,
  'Distopia sobre vigilância totalitária, manipulação da linguagem e controle social sob o Grande Irmão.',
- 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74'),
+ '[https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74](https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74)'),
 ('A Revolução dos Bichos', 2, 1, 1945, 152,
  'Sátira política em forma de fábula sobre a corrupção do poder em uma fazenda.',
- 'https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8'),
+ '[https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8](https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8)'),
 ('A Hora da Estrela', 3, 2, 1977, 88,
  'Narrativa sensível e cortante sobre a vida de Macabéa, uma jovem nordestina no Rio de Janeiro.',
- 'https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg'),
+ '[https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg](https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg)'),
 ('Clean Code', 4, 3, 2008, 464,
  'Guia prático de boas práticas, legibilidade e refatoração para escrever código sustentável.',
- 'https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg'),
+ '[https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg](https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg)'),
 ('Hábitos Atômicos', 5, 4, 2018, 320,
  'Método estruturado para construir bons hábitos, eliminar os ruins e gerar melhorias contínuas.',
- 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg');
+ '[https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg](https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg)');
 
--- ============================================================================
 -- 5. AVALIAÇÕES (todos os 6 EBooks avaliados)
--- ============================================================================
 INSERT INTO Avaliacao (Nota, User_ID, EBook_ID) VALUES
 (5, 1, 1),
 (4, 3, 1),
@@ -185,9 +253,7 @@ INSERT INTO Avaliacao (Nota, User_ID, EBook_ID) VALUES
 (4, 3, 6),
 (5, 5, 6);
 
--- ============================================================================
 -- 6. PROGRESSO DE LEITURA
--- ============================================================================
 INSERT INTO Progresso_Livro (Atualizacao, Pagina_Lidas, User_ID, EBook_ID) VALUES
 ('2026-10-05', 256, 1, 1),
 ('2026-10-12', 140, 3, 1),
@@ -199,9 +265,7 @@ INSERT INTO Progresso_Livro (Atualizacao, Pagina_Lidas, User_ID, EBook_ID) VALUE
 ('2026-11-02', 320, 5, 6),
 ('2026-11-10', 115, 6, 6);
 
--- ============================================================================
 -- 7. CATÁLOGOS E RELACIONAMENTOS (N:N)
--- ============================================================================
 INSERT INTO Catalogo (Nome, Descricao) VALUES
 ('Clássicos Essenciais', 'Obras fundamentais da literatura mundial e brasileira.'),
 ('Tecnologia e Programação', 'Livros sobre arquitetura, engenharia de software e boas práticas.'),
@@ -244,7 +308,6 @@ INSERT INTO Bibliotecario_EBook (Biblio_ID, EBook_ID) VALUES
 -- ============================================================================
 DELIMITER //
 
--- Busca livros pelo título
 CREATE PROCEDURE sp_BuscarEBookPorTitulo(IN p_Titulo VARCHAR(255))
 BEGIN
     SELECT 
@@ -259,7 +322,6 @@ BEGIN
     WHERE e.Titulo LIKE CONCAT('%', p_Titulo, '%');
 END //
 
--- Cadastra um novo livro
 CREATE PROCEDURE sp_InserirEBook(
     IN p_Titulo VARCHAR(255),
     IN p_Autor_ID INT,
@@ -274,13 +336,11 @@ BEGIN
     VALUES (p_Titulo, p_Autor_ID, p_Ctego_ID, p_Ano, p_Paginas, p_Descricao, p_Capa);
 END //
 
--- Remove uma avaliação
 CREATE PROCEDURE sp_ExcluirAvaliacao(IN p_Avac_ID INT)
 BEGIN
     DELETE FROM Avaliacao WHERE Avac_ID = p_Avac_ID;
 END //
 
--- Filtra livros por quantidade de páginas
 CREATE PROCEDURE sp_ListarEBooksPorFaixaPaginas(
     IN p_MinPaginas INT,
     IN p_MaxPaginas INT
@@ -291,7 +351,6 @@ BEGIN
     WHERE Paginas BETWEEN p_MinPaginas AND p_MaxPaginas;
 END //
 
--- Ordena livros por ano de publicação
 CREATE PROCEDURE sp_ListarEBooksOrdenadosPorAno(IN p_Ordem VARCHAR(4))
 BEGIN
     IF UPPER(p_Ordem) = 'DESC' THEN
@@ -308,9 +367,9 @@ CALL sp_BuscarEBookPorTitulo('Dom');
 CALL sp_BuscarEBookPorTitulo('1984');
 CALL sp_BuscarEBookPorTitulo('Revolução');
 
-CALL sp_InserirEBook('O Alienista', 1, 2, 1882, 112, 'Conto clássico sobre a loucura e a razão.', 'https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg');
-CALL sp_InserirEBook('Admirável Mundo Novo', 2, 1, 1932, 312, 'Distopia sobre uma sociedade condicionada.', 'https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original');
-CALL sp_InserirEBook('Memórias Póstumas de Brás Cubas', 1, 2, 1881, 208, 'Romance narrado por um defunto autor.', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10');
+CALL sp_InserirEBook('O Alienista', 1, 2, 1882, 112, 'Conto clássico sobre a loucura e a razão.', '[https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg](https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg)');
+CALL sp_InserirEBook('Admirável Mundo Novo', 2, 1, 1932, 312, 'Distopia sobre uma sociedade condicionada.', '[https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original](https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original)');
+CALL sp_InserirEBook('Memórias Póstumas de Brás Cubas', 1, 2, 1881, 208, 'Romance narrado por um defunto autor.', '[https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10)');
 
 CALL sp_ExcluirAvaliacao(2);
 CALL sp_BuscarEBookPorTitulo('LivroInexistenteXYZ');
@@ -318,7 +377,7 @@ CALL sp_BuscarEBookPorTitulo('dOm cAsMuRrO');
 CALL sp_ListarEBooksOrdenadosPorAno('desc');
 
 CALL sp_BuscarEBookPorTitulo('1984');
-CALL sp_InserirEBook('Fahrenheit 451', 2, 1, 1953, 256, 'Sociedade onde livros são proibidos.', 'https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg');
+CALL sp_InserirEBook('Fahrenheit 451', 2, 1, 1953, 256, 'Sociedade onde livros são proibidos.', '[https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg](https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg)');
 CALL sp_ExcluirAvaliacao(1);
 CALL sp_ListarEBooksPorFaixaPaginas(100, 300);
 CALL sp_ListarEBooksOrdenadosPorAno('ASC');
@@ -328,7 +387,6 @@ CALL sp_ListarEBooksOrdenadosPorAno('ASC');
 -- ============================================================================
 DELIMITER //
 
--- Calcula a porcentagem do livro lida pelo usuário
 DROP FUNCTION IF EXISTS Progresso_Leitura_Porcent //
 CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
 RETURNS INT
@@ -357,7 +415,6 @@ BEGIN
     END IF;
 END //
 
--- Calcula a média de notas recebidas por um livro
 DROP FUNCTION IF EXISTS Media_Avaliacao //
 CREATE FUNCTION Media_Avaliacao(idLivro INT)
 RETURNS DECIMAL(3,2)
@@ -372,7 +429,6 @@ BEGIN
     RETURN v_media;
 END // 
 
--- Estima o tempo de leitura em dias baseando-se em 20 páginas por dia
 DROP FUNCTION IF EXISTS estim_tempo_leitura //
 CREATE FUNCTION estim_tempo_leitura(idLivro INT)
 RETURNS INT
@@ -390,7 +446,6 @@ BEGIN
     RETURN dias_lendo;
 END //
 
--- Retorna o status atual de leitura do usuário
 DROP FUNCTION IF EXISTS estado_leitura //
 CREATE FUNCTION estado_leitura(idAluno INT, idLivro INT)
 RETURNS VARCHAR(25)
@@ -419,7 +474,6 @@ BEGIN
     RETURN status_resultado;
 END //
 
--- Retorna o total de livros totalmente lidos por um usuário
 DROP FUNCTION IF EXISTS total_livros_lidos_usuario //
 CREATE FUNCTION total_livros_lidos_usuario(idAluno INT)
 RETURNS INT
@@ -463,7 +517,6 @@ FROM Usuario;
 -- VIEWS E SUAS CHAMADAS
 -- ============================================================================
 
--- View do Dashboard de Leitura (contadores de status)
 CREATE OR REPLACE VIEW vw_dashboard_leitura AS
 SELECT 
     u.User_ID,
@@ -485,10 +538,8 @@ LEFT JOIN Progresso_Livro pl ON u.User_ID = pl.User_ID
 LEFT JOIN EBook e ON pl.EBook_ID = e.EBook_ID
 GROUP BY u.User_ID, u.Nome;
 
--- Consulta da view do Dashboard
 SELECT * FROM vw_dashboard_leitura;
 
--- View da Biblioteca Pessoal do Usuário
 CREATE OR REPLACE VIEW vw_meus_livros AS
 SELECT DISTINCT
     u.User_ID,
@@ -516,10 +567,8 @@ LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
 LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
 WHERE pl.EBook_ID IS NOT NULL OR ce.ID_EBook IS NOT NULL;
 
--- Consulta da view da Biblioteca Pessoal
 SELECT * FROM vw_meus_livros;
 
--- View do Catálogo Principal para exploração
 CREATE OR REPLACE VIEW vw_catalogo_principal AS
 SELECT 
     e.EBook_ID,
@@ -536,10 +585,8 @@ FROM EBook e
 INNER JOIN Autor a ON e.Autor_ID = a.Autor_ID
 INNER JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID;
 
--- Consulta da view do Catálogo Principal
 SELECT * FROM vw_catalogo_principal;
 
--- View do Gerenciador do Usuário
 CREATE OR REPLACE VIEW vw_gerenciador_usuario AS
 SELECT 
     u.User_ID,
@@ -556,10 +603,8 @@ LEFT JOIN Usuario_Catalogo uc ON u.User_ID = uc.User_ID
 LEFT JOIN Catalogo_EBook ce ON uc.ID_Catag = ce.ID_Catag AND e.EBook_ID = ce.ID_EBook
 LEFT JOIN Catalogo cat ON ce.ID_Catag = cat.ID_Catag;
 
--- Consulta da view do Gerenciador do Usuário
 SELECT * FROM vw_gerenciador_usuario;
 
--- View de Configurações da Conta e Perfil
 CREATE OR REPLACE VIEW vw_configuracoes_conta AS
 SELECT 
     u.User_ID,
@@ -575,5 +620,4 @@ SELECT
 FROM Usuario u
 LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
 
--- Consulta da view de Configurações da Conta
 SELECT * FROM vw_configuracoes_conta;
