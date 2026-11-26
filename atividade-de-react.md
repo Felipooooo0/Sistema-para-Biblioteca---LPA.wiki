@@ -216,26 +216,26 @@ INSERT INTO Administrador (Adm_ID, Biblio_ID, Senha_CRUD) VALUES
 (12345, 1, 'BurrBurrBatapim'),
 (12346, 2, 'AdminCRUD#2026');
 
--- 4. EBOOKS (com URLs de imagens online válidas)
+-- 4. EBOOKS (com URLs únicas de imagens online)
 INSERT INTO EBook (Titulo, Autor_ID, Ctego_ID, Ano, Paginas, Descricao, Capa) VALUES
 ('Dom Casmurro', 1, 2, 1899, 256,
  'Romance clássico sobre a dúvida de Bentinho em relação à fidelidade de Capitu.',
- '[https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg](https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg)'),
+ 'https://m.media-amazon.com/images/I/61x1ZHomWUL.jpg'),
 ('1984', 2, 1, 1949, 328,
  'Distopia sobre vigilância totalitária, manipulação da linguagem e controle social sob o Grande Irmão.',
- '[https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74](https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74)'),
+ 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcSA1c9aV07gxrIZDYBGGzVSxp72PLCCiqSh1Un_qxXLwaQYu5TTuzTFwpbO1OAt0gR2PelyZ20wKkP_c74'),
 ('A Revolução dos Bichos', 2, 1, 1945, 152,
  'Sátira política em forma de fábula sobre a corrupção do poder em uma fazenda.',
- '[https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8](https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8)'),
+ 'https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTug6zoQv0xnvm-0otEofDjTE2G0NCz4s9YFx7a0PNjcSbcz9aFet0wvNKW9QXNEb9eInbX_e5FoKOpbf8'),
 ('A Hora da Estrela', 3, 2, 1977, 88,
  'Narrativa sensível e cortante sobre a vida de Macabéa, uma jovem nordestina no Rio de Janeiro.',
- '[https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg](https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg)'),
+ 'https://m.media-amazon.com/images/I/810Vj9zyi-L._AC_UF1000,1000_QL80_.jpg'),
 ('Clean Code', 4, 3, 2008, 464,
  'Guia prático de boas práticas, legibilidade e refatoração para escrever código sustentável.',
- '[https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg](https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg)'),
+ 'https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg'),
 ('Hábitos Atômicos', 5, 4, 2018, 320,
  'Método estruturado para construir bons hábitos, eliminar os ruins e gerar melhorias contínuas.',
- '[https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg](https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg)');
+ 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg');
 
 -- 5. AVALIAÇÕES (todos os 6 EBooks avaliados)
 INSERT INTO Avaliacao (Nota, User_ID, EBook_ID) VALUES
@@ -367,9 +367,9 @@ CALL sp_BuscarEBookPorTitulo('Dom');
 CALL sp_BuscarEBookPorTitulo('1984');
 CALL sp_BuscarEBookPorTitulo('Revolução');
 
-CALL sp_InserirEBook('O Alienista', 1, 2, 1882, 112, 'Conto clássico sobre a loucura e a razão.', '[https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg](https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg)');
-CALL sp_InserirEBook('Admirável Mundo Novo', 2, 1, 1932, 312, 'Distopia sobre uma sociedade condicionada.', '[https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original](https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original)');
-CALL sp_InserirEBook('Memórias Póstumas de Brás Cubas', 1, 2, 1881, 208, 'Romance narrado por um defunto autor.', '[https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10)');
+CALL sp_InserirEBook('O Alienista', 1, 2, 1882, 112, 'Conto clássico sobre a loucura e a razão.', 'https://m.media-amazon.com/images/I/61+cCiPBnWL.jpg');
+CALL sp_InserirEBook('Admirável Mundo Novo', 2, 1, 1932, 312, 'Distopia sobre uma sociedade condicionada.', 'https://upload.wikimedia.org/wikipedia/pt/6/62/BraveNewWorld_FirstEdition.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original');
+CALL sp_InserirEBook('Memórias Póstumas de Brás Cubas', 1, 2, 1881, 208, 'Romance narrado por um defunto autor.', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpn-ClmEAEf7Dbmag83JyRlZuy4UN4JjC0UWiMkU2zhuc4grdY6ukaLw&s=10');
 
 CALL sp_ExcluirAvaliacao(2);
 CALL sp_BuscarEBookPorTitulo('LivroInexistenteXYZ');
@@ -377,7 +377,7 @@ CALL sp_BuscarEBookPorTitulo('dOm cAsMuRrO');
 CALL sp_ListarEBooksOrdenadosPorAno('desc');
 
 CALL sp_BuscarEBookPorTitulo('1984');
-CALL sp_InserirEBook('Fahrenheit 451', 2, 1, 1953, 256, 'Sociedade onde livros são proibidos.', '[https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg](https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg)');
+CALL sp_InserirEBook('Fahrenheit 451', 2, 1, 1953, 256, 'Sociedade onde livros são proibidos.', 'https://m.media-amazon.com/images/I/51tAD6LyZ-L.jpg');
 CALL sp_ExcluirAvaliacao(1);
 CALL sp_ListarEBooksPorFaixaPaginas(100, 300);
 CALL sp_ListarEBooksOrdenadosPorAno('ASC');
@@ -621,3 +621,94 @@ FROM Usuario u
 LEFT JOIN Bibliotecario b ON u.User_ID = b.User_ID;
 
 SELECT * FROM vw_configuracoes_conta;
+
+
+
+/*
+VIEW
+
+CREATE OR REPLACE VIEW vw_catalogo_principal AS
+SELECT 
+    e.EBook_ID,
+    e.Titulo,
+    a.Nome AS Autor,
+    c.Nome AS Categoria,
+    e.Ano,
+    e.Paginas,
+    e.Descricao,
+    e.Capa,
+    Media_Avaliacao(e.EBook_ID) AS Avaliacao_Media,
+    estim_tempo_leitura(e.EBook_ID) AS Dias_Estimados_Leitura
+FROM EBook e
+INNER JOIN Autor a ON e.Autor_ID = a.Autor_ID
+INNER JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID;
+
+COMANDO:
+select * from vw_catalogo_principal;
+*/
+
+/*
+FUNCTION
+
+DROP FUNCTION IF EXISTS Progresso_Leitura_Porcent;
+DELIMITER //
+
+CREATE FUNCTION Progresso_Leitura_Porcent(idAluno INT, idLivro INT)
+RETURNS INT
+READS SQL DATA
+BEGIN
+    DECLARE qtd_pagina_total INT DEFAULT 0;
+    DECLARE paginas_lidas INT DEFAULT 0;
+    DECLARE prcnt_calculado INT DEFAULT 0;
+    
+    SELECT Paginas INTO qtd_pagina_total 
+    FROM EBook 
+    WHERE EBook_ID = idLivro;
+    
+    SELECT Pagina_Lidas INTO paginas_lidas 
+    FROM Progresso_Livro 
+    WHERE EBook_ID = idLivro AND User_ID = idAluno;
+    
+    IF qtd_pagina_total > 0 AND paginas_lidas IS NOT NULL THEN
+        SET prcnt_calculado = ROUND((paginas_lidas / qtd_pagina_total) * 100);
+        IF prcnt_calculado > 100 THEN
+            SET prcnt_calculado = 100;
+        END IF;
+        RETURN prcnt_calculado;
+    ELSE
+        RETURN 0;
+    END IF;
+END //
+
+DELIMITER ;
+
+EXECUÇÃO
+
+SELECT Progresso_Leitura_Porcent(1, 1) AS Porcentagem_Lida;
+*/
+
+/*
+STORED PROCEDURE (SP)
+
+DELIMITER //
+
+CREATE PROCEDURE sp_BuscarEBookPorTitulo(IN p_Titulo VARCHAR(255))
+BEGIN
+    SELECT 
+        e.EBook_ID, 
+        e.Titulo, 
+        a.Nome AS Autor, 
+        c.Nome AS Categoria, 
+        e.Ano
+    FROM EBook e
+    INNER JOIN Autor a ON e.Autor_ID = a.Autor_ID
+    INNER JOIN Categoria c ON e.Ctego_ID = c.Ctego_ID
+    WHERE e.Titulo LIKE CONCAT('%', p_Titulo, '%');
+END //
+
+DELIMITER ;
+
+EXECUÇÃO
+
+CALL sp_BuscarEBookPorTitulo('Dom');
+*/
